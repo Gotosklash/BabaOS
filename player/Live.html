@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src https: blob:; connect-src https:; object-src 'none'; base-uri 'none'">
+<title>Horizon • TV OS preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030509;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+#tv{width:1920px;height:1080px;flex:none;position:relative;overflow:hidden;background:#080e19;transform-origin:center}
+#sky,.veil,#main,.cover,.art{position:absolute;inset:0;left:0;top:0;width:100%;height:100%}
+.veil{background:linear-gradient(90deg,rgba(5,12,27,.48),transparent 62%),linear-gradient(0deg,#080e19 0%,#080e19 36%,rgba(8,14,25,.88) 47%,transparent 67%)}
+#main{padding:54px 104px}
+header,.line,.brand,.controls,.actions,.split,.keys,.hint{display:flex;align-items:center}
+header,.split{justify-content:space-between}
+.brand{font-size:38px;letter-spacing:-1.2px;font-weight:600}
+svg{width:44px;height:44px;flex:none}
+.brand svg{width:58px;height:58px;margin-right:14px}
+button{position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0;padding:0;border:0;background:#202c40;color:inherit;border-radius:24px;font:inherit;font-size:32px;font-weight:550;cursor:pointer;outline:0;transition:transform .14s ease-out,background-color .14s}
+button:focus{z-index:3;box-shadow:0 0 0 6px #070d19,0 0 0 11px #fff;transform:scale(1.035)}
+button:active{transform:scale(.99)}
+.controls button{border-radius:50%;background:rgba(10,19,37,.62);height:80px;width:80px;margin-left:28px;border:1px solid #ffffff42}
+.controls svg{width:39px;height:39px}
+#clock{margin:45px 0 0 -7px;font-size:132px;line-height:1.03;letter-spacing:-7px;font-weight:450;text-shadow:0 3px 20px #11213d40}
+#clock small{font-size:40px;letter-spacing:0;padding-left:18px;font-weight:550}
+#date{font-size:36px;margin-top:8px;letter-spacing:.1px;text-shadow:0 2px 9px #081223}
+#shelves{position:absolute;bottom:60px;left:104px;right:104px}
+h2{font-size:37px;margin:0 0 26px;letter-spacing:-.65px;font-weight:600}
+.line{justify-content:space-between}
+.tile{width:320px;height:174px;flex-direction:column;border:1px solid #ffffff26;background:linear-gradient(130deg,var(--a),var(--b));font-size:33px}
+.tile svg{width:63px;height:63px;margin-bottom:14px}
+.tile:focus .name{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:3px}
+#scenes{margin-top:44px}
+.scene{width:552px;height:185px;overflow:hidden;justify-content:flex-start;align-items:flex-end;padding:26px 29px;font-size:34px;letter-spacing:-.6px;text-shadow:0 2px 9px #0009}
+.scene:before{content:'';position:absolute;inset:0;top:0;left:0;width:100%;height:100%;z-index:1;background:linear-gradient(0deg,#040a18e8,transparent 72%)}
+.scene span{position:relative;z-index:1}
+.scene .check{position:absolute;right:25px;bottom:24px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:white;color:#131b2b;border-radius:50%}
+.check svg{width:28px;height:28px}
+.cover{background:rgba(5,10,20,.91);display:flex;align-items:center;justify-content:center;z-index:5;padding:60px 104px}
+.panel{width:950px;padding:60px;background:#121d2d;border:1px solid #ffffff26;border-radius:36px}
+h1{font-size:58px;letter-spacing:-1.6px;line-height:1.1;margin:0 0 24px}
+p{font-size:33px;line-height:1.45;color:#d5dfec;margin:0 0 44px}
+.actions button,.wide,.keys button,.result,.close{padding:0 35px;height:86px;border-radius:18px}
+.actions button,.keys button{margin-right:24px}
+.actions button:first-child,.result:focus,.keys button:focus,.wide:focus{background:#e1f5ff;color:#071625}
+.wide{width:100%;margin-top:24px;justify-content:space-between}
+.wide b{font-weight:500;opacity:.92}
+.search{width:100%}
+.search h1{margin:0}
+.query{background:#0d1728;border:2px solid #72839e;border-radius:20px;margin:34px 0 42px;padding:26px 32px;font-size:43px;min-height:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.columns{display:flex;justify-content:space-between}
+.keys{margin-bottom:24px}
+.keys button{width:100px;padding:0;font-size:37px}
+.keys.long button{width:224px;font-size:31px}
+#results{width:636px}
+.result{width:100%;justify-content:flex-start;margin-bottom:23px}
+.result svg{margin-right:24px}
+.hint{font-size:28px;color:#c9d2de;margin-top:17px}
+.hide,.immersive .veil,.immersive #main{display:none}
+#exitView{position:absolute;bottom:62px;right:90px;background:#061023ce;opacity:0;transition:opacity .2s;z-index:6}
+#exitView:hover,#exitView:focus-visible{opacity:1}
+#exitView:focus{box-shadow:none}
+#exitView{animation:fade 3s forwards}
+@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+#exitView:hover{animation:none;opacity:1}
+.still *{transition:none!important}
+.still button:focus{transform:none}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:focus{transform:none}}
+#app0 .name{font-size:49px;font-family:Impact,Arial,sans-serif;letter-spacing:-1px;font-weight:1000;text-transform:uppercase;transform:scaleX(.8);color:#ff2036}
+#app1 .name{letter-spacing:-2px;font-size:42px;font-weight:800;display:flex;align-items:center;color:#11151b}
+#app1 .name:before{content:"";background:#f51020;border-radius:14px;width:68px;height:47px;margin-right:10px}
+#app1 .name:after{content:"";position:absolute;margin-left:28px;border-left:19px solid white;border-top:11px solid transparent;border-bottom:11px solid transparent}
+#app2 .name{font-size:43px;font-weight:650;letter-spacing:-2px;text-transform:lowercase}
+#app2 .name:after{content:"";display:block;width:99px;height:17px;margin:-7px 0 0 112px;border-bottom:5px solid #7ee4ff;border-radius:50%;transform:rotate(-5deg)}
+#app3,#app4{flex-direction:row}#app3 svg,#app4 svg{margin:0 18px 0 0;width:50px;height:50px}
+.tile:focus .name{text-decoration:none}
+.controls button:focus,.tile:focus{border-color:white}
+.panel.big{width:1320px;padding:50px 56px}
+.pref{display:grid;grid-template-columns:1fr 1fr;grid-column-gap:32px}
+.pref button{font-size:30px;padding:0 26px;height:90px;margin-top:22px}
+.pref b{font-size:26px;color:#b3dff6}.pref button:focus b{color:#164059}
+.big p{margin-bottom:16px;font-size:30px}
+.wide svg{margin-right:18px}.wide span{display:flex;align-items:center}
+.bar{display:flex;align-items:center;flex-wrap:wrap}
+.bar button{padding:0 27px;height:74px;margin:18px 20px 0 0;font-size:29px;border-radius:18px}
+.bar button:focus,.channel:focus,.close:focus{color:#081423;background:#e3f5ff}
+input.entry{display:block;background:#081223;color:#fff;font:inherit;font-size:34px;border-radius:18px;border:2px solid #6f96ac;padding:22px;width:100%;margin:32px 0}
+input.entry:focus{outline:5px solid #fff}
+.panel.typing{width:1570px;padding:42px 56px}
+.typing h1{margin-bottom:12px}.typing p{font-size:30px;margin-bottom:0}.typing input.entry{margin:22px 0 26px}
+.pad{display:grid;grid-template-columns:repeat(13,1fr);grid-gap:16px}
+.pad button{height:76px;border-radius:16px;font-size:36px}
+.pad button:focus{background:#e1f5ff;color:#071625}
+.typing .bar{margin-top:8px}.typing .note{min-height:36px}
+#typeShift[aria-pressed=true]:not(:focus){background:#3d6d8c}
+.iptv{width:1570px}.iptv p{font-size:29px;margin:0 0 12px}
+.iptv h1{margin-bottom:12px}.list{margin:28px 0 14px}
+.channel{display:flex;width:100%;height:86px;justify-content:flex-start;padding:0 32px;margin-bottom:17px;border-radius:18px}
+.channel i{width:108px;text-align:left;font-style:normal;font-size:28px;opacity:.82}
+.channel span,.channel small,.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.channel span{max-width:935px}.channel small{margin-left:auto;max-width:380px}
+.channel:focus,.wide:focus{transform:none}
+.note{color:#cbe1f2;font-size:28px;margin-top:24px}
+.playback{background:black;padding:0}
+video,#testcard{width:100%;height:100%;object-fit:contain}
+.transport{position:absolute;bottom:0;left:0;background:linear-gradient(transparent,#030812ec 42%);padding:110px 90px 62px;width:100%}
+.transport h2{margin-bottom:8px}.transport .note{margin:0 0 10px}
+.dark .cover:not(.playback),.dark .panel,.dark button:not(:focus){background:#03070f;color:white;border:2px solid white}
+.dark #app1 .name{color:inherit}
+.dark .veil{background:linear-gradient(90deg,#0009,transparent),linear-gradient(0deg,#000 43%,transparent 75%)}
+.dark button:focus{background:white;color:black}
+.dark #app0:focus .name{color:#9c0012}
+button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<div id="tv">
+<canvas id="sky" width="1920" height="1080"></canvas><div class="veil"></div>
+<main id="main">
+<header><div class="brand" id="logo"></div><div class="controls" id="tools"></div></header>
+<div id="clock"></div><div id="date"></div>
+<div id="shelves"><h2>Favorites</h2><div id="apps" class="line"></div>
+<h2 id="scenes">Ambient scenes</h2><div id="views" class="line"></div></div>
+</main>
+<div id="overlay"></div><input hidden type="file" id="upload" accept=".m3u,.m3u8,.txt"><input hidden type="file" id="localFile" accept="audio/*,video/*">
+</div>
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var icons={
+sun:'M4 28h40M9 35h30M18 42h12M9 28a15 15 0 0 1 30 0M24 4v3M6 10l3 3M42 10l-3 3',
+search:'M35 20a15 15 0 1 1-30 0 15 15 0 1 1 30 0M31 31l12 12',
+settings:'M19 5h10l1.5 5.5 4.3 2.5 5.5-1.4 5 8.6-4 4v4.3l3.2 4-5 8.2-5.6-1.7-4.3 2.3L28 46h-9l-1.6-5-4.3-2.5L8 40l-5-8.5L7 27v-5l-4-4 5-8.5 5 1.6 4.6-2.4Z M32 25a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+play:'M6 12Q6 7 11 7h26q5 0 5 5v24q0 5-5 5H11q-5 0-5-5Z M20 17l11 7-11 7Z',
+music:'M18 34V12l23-6v23M18 20l23-6M18 35a6.5 5.5 0 1 1-13 0 6.5 5.5 0 1 1 13 0M41 29a6.5 5.5 0 1 1-13 0 6.5 5.5 0 1 1 13 0',
+tv:'M4 12q0-4 4-4h32q4 0 4 4v20q0 4-4 4H8q-4 0-4-4ZM16 42h16M24 36v6M10 26v-8M17 30V14M24 24v-5M31 28V16M38 26v-8',
+photo:'M5 11q0-5 5-5h28q5 0 5 5v26q0 5-5 5H10q-5 0-5-5ZM5 32l10-9 8 7 8-9 12 12M21 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+input:'M19 7h20q4 0 4 4v26q0 4-4 4H19M4 24h27M21 14l10 10-10 10',
+check:'M7 24l11 11 23-23'
+};
+function icon(k){return '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>'}
+function scale(){ $('tv').style.transform='scale('+Math.min(innerWidth/1920,innerHeight/1080)+')' }
+window.onresize=scale;scale();
+// Paint each landscape once at the resolution of its destination.
+function landscape(canvas,id){
+ var g=canvas.getContext('2d'),seed=180+id*77;
+ function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+ var palette=[
+ ['#102348','#5b729e','#ef9f92','#ffd095','#ffe1ac','#ad7692','#624e78','#293859','#14243e','#091629'],
+ ['#33224f','#9d5476','#fe8e61','#ffce79','#fff2bc','#dc7653','#9d4553','#652f4c','#34223e','#160f2b'],
+ ['#07162d','#025268','#36b1a7','#a4e9c8','#eeffe7','#438b93','#21576f','#163659','#0d213e','#051124']
+ ][id];
+ var W=1920,H=1080,water=552,xSun=[1325,1190,1370][id],ySun=[284,317,237][id],r=[80,105,51][id];
+ g.save();g.scale(canvas.width/W,canvas.width>=1000?1:canvas.height/720);
+ function grad(a,b,colors){var z=g.createLinearGradient(0,a,0,b);colors.forEach(function(c,i){z.addColorStop(i/(colors.length-1),c)});return z}
+ g.fillStyle=grad(0,water,palette.slice(0,4));g.fillRect(0,0,W,water);
+ for(var i=0;i<370;i++){g.fillStyle='rgba(255,255,240,'+rnd()*.7+')';var d=rnd()*2.4;g.fillRect(rnd()*W,rnd()*240,d,d)}
+ var halo=g.createRadialGradient(xSun,ySun,r*.8,xSun,ySun,530);
+ halo.addColorStop(0,palette[3]+'98');halo.addColorStop(1,palette[3]+'00');g.fillStyle=halo;g.fillRect(0,0,W,water);
+ g.fillStyle=palette[4];g.beginPath();g.arc(xSun,ySun,r,0,Math.PI*2);g.fill();
+ for(i=0;i<45;i++){
+  var x=rnd()*W,y=185+rnd()*226;
+  g.fillStyle=palette[3]+'29';g.beginPath();g.ellipse(x,y,rnd()*185+15,rnd()*3.5,0,0,2*Math.PI);g.fill();
+ }
+ var ridges=[];
+ for(var level=0;level<5;level++){
+  var heights=[],amp=level===0?98:63;
+  function divide(a,b,v){
+   if(b-a<2)return;
+   var m=(a+b)>>1;heights[m]=(heights[a]+heights[b])/2+(rnd()-.5)*v;
+   divide(a,m,v*.59);divide(m,b,v*.59)
+  }
+  for(i=0;i<=12;i++){
+   x=i*160;
+   var edge=Math.min(1,Math.abs(x-1250)/750);
+   heights[x]=Math.min(water-2,416+level*37-(55+level*16)*edge-rnd()*amp+Math.sin(i*1.8+level)*22);
+   if(i)divide(x-160,x,level<3?72:35)
+  }
+  ridges.push(heights);g.fillStyle=palette[5+level];g.beginPath();g.moveTo(0,water);
+  for(x=0;x<=W;x++)g.lineTo(x,heights[x]);
+  g.lineTo(W,water);g.fill();
+  if(level>=3 && id!==1)for(x=0;x<W;x+=2+rnd()*5){
+   y=heights[Math.floor(x)]+2;var h=(rnd()*rnd()*39+4)*(level-2)*Math.min(1,Math.abs(x-1250)/740);
+   g.beginPath();g.moveTo(x-h*.17,y);g.lineTo(x,y-h);g.lineTo(x+h*.16,y);g.fill()
+  }
+ }
+ g.fillStyle=grad(water,H,[palette[6],palette[8],palette[9]]);g.fillRect(0,water,W,H-water);
+ if(canvas.width>=1000){
+  g.save();g.translate(0,water*2);g.scale(1,-1);g.globalAlpha=.53;
+  g.drawImage(canvas,0,0,W,water,0,0,W,water);g.restore();
+ }
+ for(i=0;i<4400;i++){
+  x=rnd()*W;y=water+rnd()*525;var near=Math.abs(x-xSun)<rnd()*180;
+  g.fillStyle=near?palette[4]+'53':(rnd()<.5?'#ffffff14':'#070e222d');g.fillRect(x,y,rnd()*(near?54:87),rnd()*2.1)
+ }
+ for(i=0;i<6;i++){
+  x=xSun-215-rnd()*170;y=146+rnd()*79;d=5+rnd()*8;g.strokeStyle=palette[8];g.lineWidth=2;
+  g.beginPath();g.moveTo(x-d,y-4);g.quadraticCurveTo(x-3,y-5,x,y);g.quadraticCurveTo(x+3,y-6,x+d,y-7);g.stroke()
+ }
+ g.restore()
+}
+var apps=[
+ ['Netflix','play','#29141e','#0d0b11','https://www.netflix.com/'],
+ ['YouTube','play','#ffffff','#dfe5ed','https://www.youtube.com/'],
+ ['Prime Video','play','#1168a3','#082642','https://www.primevideo.com/'],
+ ['Live TV','tv','#13756b','#083945'],
+ ['Inputs','input','#435269','#233047']
+];
+var scenes=['Alpine dusk','Desert glow','Moonlit bay'];
+var catalog=apps.map(function(a){return a[0]}).concat(scenes);
+var wallpaper=0,military=false,reduced=false,homeFocus='app0',mode='home',query='',cache=new Map(),timer,serial=0,fromSearch=false;
+function clock(){
+ var now=new Date(),h=now.getHours(),min=('0'+now.getMinutes()).slice(-2);
+ $('clock').innerHTML=(military?('0'+h).slice(-2):h%12||12)+':'+min+(military?'':'<small>'+(h<12?'AM':'PM')+'</small>');
+ $('date').textContent=now.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})
+}
+function button(id,label,html,cls){
+ return '<button type="button" id="'+id+'" aria-label="'+label+'" class="'+(cls||'')+'">'+(html||label)+'</button>'
+}
+$('logo').innerHTML=icon('sun')+'Horizon';
+$('tools').innerHTML=button('library','Local media',icon('music'))+button('search','Search',icon('search'))+button('settings','Settings',icon('settings'));
+$('apps').innerHTML=apps.map(function(a,i){return button('app'+i,a[0],(i<3?'':icon(a[1]))+'<span class="name">'+a[0]+'</span>','tile')}).join('');
+apps.forEach(function(a,i){var el=$('app'+i);el.style.setProperty('--a',a[2]);el.style.setProperty('--b',a[3])});
+$('views').innerHTML=scenes.map(function(s,i){return button('view'+i,s,'<canvas class="art" width="828" height="278"></canvas><span>'+s+'</span><span class="check">'+icon('check')+'</span>','scene')}).join('');
+scenes.forEach(function(s,i){landscape($('view'+i).firstChild,i)});
+function paint(id){
+ landscape($('sky'),id);
+ scenes.forEach(function(s,i){var b=$('view'+i);b.lastChild.style.display=i===wallpaper?'flex':'none';b.setAttribute('aria-pressed',String(i===wallpaper))})
+}
+function focusOn(id){var b=$(id);if(b)b.focus({preventScroll:true})}
+function present(name,markup,focus){
+ if(mode==='player')stopPlayer();
+ if(mode==='source'&&request){request.abort();request=null}
+ clearTimeout(timer);serial++;mode=name;
+ $('main').setAttribute('aria-hidden',String(name!=='home'));
+ $('tv').classList.toggle('immersive',name==='viewer');
+ $('overlay').innerHTML=markup;
+ focusOn(focus)
+}
+function home(id){fromSearch=false;present('home','',id||homeFocus)}
+function dialog(title,copy,markup,focus){
+ present('dialog','<div class="cover" role="dialog" aria-modal="true" aria-labelledby="title"><div class="panel"><h1 id="title">'+title+'</h1><p>'+copy+'</p><div class="actions">'+markup+'</div></div></div>',focus)
+}
+var service=0, contrast=false, lastSetting='network', mute=false, volume=80, sleep=0, sleepJob, sleepUntil=0;
+function settings(id){
+ function option(key,label,state){return button(key,label+' '+state,'<span>'+label+'</span><b>'+state+'</b>','wide')}
+ present('settings','<div class="cover" role="dialog" aria-modal="true" aria-label="Settings"><div class="panel big"><div class="split"><h1>Settings</h1>'+button('done','Done',null,'close')+'</div><div class="pref">'+
+ option('network','Network',navigator.onLine?'Browser online':'Offline')+option('bluetooth','Bluetooth','Device settings')+
+ option('volume','Player volume',volume+'%')+option('mute','Mute player',mute?'On':'Off')+
+ option('format','24-hour clock',military?'On':'Off')+option('sleep','Player sleep timer',sleep?Math.ceil(Math.max(0,sleepUntil-Date.now())/60000)+' min':'Off')+
+ option('motion','Reduce motion',reduced?'On':'Off')+option('contrast','High contrast',contrast?'On':'Off')+
+ option('privacy','Playlist privacy','Session only')+
+ option('guide','Remote controls','Help')+option('system','System & playback','About')+'</div><div class="note">Player settings apply to Horizon only. Reload to reset session preferences.</div></div></div>',id||'network')
+}
+function networkChange(){if(mode==='settings')settings(document.activeElement.id)}
+window.addEventListener('online',networkChange);window.addEventListener('offline',networkChange);
+function info(id,title,copy,action){
+ lastSetting=id;
+ dialog(title,copy,(action||'')+button('back','Back'),'back');mode='info'
+}
+// Present only inside the Android TV app. On the desktop every branch below is skipped.
+var host=window.HorizonHost||null,hostKeys=['netflix','youtube','prime'];
+function openApp(n){
+ service=n;
+ if(host.open(hostKeys[n]))return;
+ dialog(catalog[n]+(host.installed(hostKeys[n])?' did not open':' is not installed'),'Get or check the app in this device’s app store, then try again.',button('store','Open store')+button('back','Back'),'store')
+}
+function hostBack(){if(mode==='home')host.leave();else back()}
+function hostHome(){if(mode!=='home')home()}
+// Android focuses the first button when the app returns, so put focus back where it was.
+var leftAt='';
+if(host)window.addEventListener('blur',function(e){if(e.target===window)leftAt=document.activeElement.id});
+function hostHidden(){if(mode==='player'){back();leftAt=document.activeElement.id}}
+function hostShown(){if(leftAt&&$(leftAt)&&choices().indexOf($(leftAt))>=0)focusOn(leftAt);leftAt=''}
+function hostNoFiles(){info('system','No file browser','This device has no app for choosing files.')}
+// Streaming sites replace this page. Back brings Horizon home on the same tile.
+function visit(){
+ if(!navigator.onLine){dialog('You’re offline','Reconnect in your device settings, then try '+catalog[service]+' again.',button('back','Back'),'back');return}
+ try{history.replaceState({horizon:{focus:homeFocus,wallpaper:wallpaper,military:military,reduced:reduced,contrast:contrast,mute:mute,volume:volume}},'')}catch(e){}
+ location.assign(apps[service][4])
+}
+// Only a Back navigation restores preferences. A reload still resets them. Channel links are never saved.
+function restore(){
+ var nav=performance.getEntriesByType('navigation')[0],s=history.state&&history.state.horizon;
+ if(!s||!nav||nav.type!=='back_forward')return;
+ wallpaper=s.wallpaper;military=s.military;reduced=s.reduced;contrast=s.contrast;mute=s.mute;volume=s.volume;homeFocus=s.focus;
+ $('tv').classList.toggle('still',reduced);$('tv').classList.toggle('dark',contrast)
+}
+window.addEventListener('pageshow',function(e){if(e.persisted){clock();home()}});
+function extra(id){
+ switch(id){
+ case 'visit':visit();break;
+ case 'store':if(!host.store(hostKeys[service]))dialog('Store unavailable','This device could not open its app store.',button('back','Back'),'back');break;
+ case 'device':host.settings();break;
+ case 'original':host.original();break;
+ case 'library':case 'local':$('localFile').click();break;
+ case 'volume':volume=volume>=100?10:volume+10;mute=false;settings(id);break;
+ case 'mute':mute=!mute;settings(id);break;
+ case 'contrast':contrast=!contrast;$('tv').classList.toggle('dark',contrast);settings(id);break;
+ case 'sleep':
+  clearTimeout(sleepJob);sleep=({0:15,15:30,30:60,60:90,90:0})[sleep];sleepUntil=Date.now()+sleep*60000;
+  if(sleep)sleepJob=setTimeout(function(){sleep=0;if(mode==='player')back();else if(mode==='settings')settings('sleep')},sleep*60000);
+  settings(id);break;
+ case 'network':info(id,'Network',navigator.onLine?'The browser reports a network connection. Internet access and TV connectivity have not been tested. Manage Wi-Fi or Ethernet in your device settings.':'The browser reports offline. Local files and the test channel are still available.',host?button('device','Device settings'):'');break;
+ case 'bluetooth':info(id,'Bluetooth','Pair headphones or speakers in the playback device’s Bluetooth settings. For Samsung TV audio, look under Sound → Sound Output → Bluetooth Speaker List. Horizon uses the active output and does not scan for devices.',host?button('device','Device settings'):'');break;
+ case 'guide':info(id,'Remote controls',(host?'Arrows move focus. OK selects. Back returns. Home comes back to Horizon from any app. ':'Arrows move focus. Enter selects. Esc goes back. ')+'During live playback, Up and Down change channels. Press a key to bring controls back. Use the music icon for local video and audio.');break;
+ case 'system':info(id,'Horizon 0.4',(host?'Android TV preview. ':'Desktop preview for the Q60A. ')+(hasHLS()?'The '+(host?'TV':'browser')+' reports native HLS support.':'Native HLS was not detected.'+(host?'':' Try Safari for M3U8 streams.'))+' Playback depends on the codec and provider. TV power, updates, picture and inputs remain under Samsung control.',host&&host.hasOriginal()?button('original','Original home app'):'');break;
+ case 'privacy':info(id,'Playlist privacy','Channel addresses and favorites stay in memory until reload or clear. Loading a link contacts its provider. Only use trusted sources and avoid sharing private URLs. Clearing does not erase browser history or caches.',channels.length>1?button('forget','Clear playlist'):'');break;
+ case 'forget':clearList();settings('privacy');break;
+ default:return tvAction(id)
+ }
+ return true
+}
+function searchPage(restore){
+ if(!restore)query='';
+ var keys='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',markup='';
+ for(var i=0;i<36;i+=6){
+  markup+='<div class="keys">';
+  for(var j=i;j<i+6;j++)markup+=button('key'+keys[j],keys[j]);
+  markup+='</div>'
+ }
+ markup+='<div class="keys long">'+button('space','Space')+button('delete','Delete')+button('clear','Clear')+'</div>';
+ present('search','<div class="cover" role="dialog" aria-modal="true" aria-label="Search"><div class="search"><div class="split"><h1>Search</h1>'+button('close','Close',null,'close')+'</div><div id="query" class="query" role="status"></div><div class="columns"><div>'+markup+'</div><div><h2>Results</h2><div id="results" aria-live="polite"></div></div></div><div class="hint">Use the arrows and Enter, or type directly. Esc goes back.</div></div></div>','keyA');
+ updateSearch(true);if(restore)focusOn(restore)
+}
+function updateSearch(immediate){
+ var q=query.trim().toLowerCase(),stamp=++serial;
+ $('query').textContent=query||'Search favorites and scenes';
+ clearTimeout(timer);
+ function display(matches){
+  if(stamp!==serial||mode!=='search')return;
+  var selected=document.activeElement.id;
+  $('results').innerHTML=matches.slice(0,6).map(function(i){return button('result'+i,catalog[i],icon(i<5?apps[i][1]:'photo')+catalog[i],'result')}).join('')||'<p>No matches. Try another title or clear the search.</p>';
+  if(selected.indexOf('result')===0)focusOn($(selected)?selected:(matches.length?'result'+matches[0]:'clear'))
+ }
+ if(cache.has(q)){display(cache.get(q));return}
+ function filter(){
+  var matches=[];catalog.forEach(function(s,i){if((s.toLowerCase()+(i===3?' iptv channels':'')).indexOf(q)!==-1)matches.push(i)});
+  if(cache.size>=50)cache.delete(cache.keys().next().value);
+  cache.set(q,matches);display(matches)
+ }
+ if(immediate||!q)filter();
+ else{
+  if(document.activeElement.id.indexOf('result')===0)focusOn('clear');
+  $('results').innerHTML='<p>Searching…</p>';timer=setTimeout(filter,250)
+ }
+}
+function edit(key){
+ if(key==='clear')query='';
+ else if(key==='delete')query=query.slice(0,-1);
+ else if(query.length<32)query+=key==='space'?' ':key;
+ updateSearch(false)
+}
+var sceneId=0;
+function details(n){
+ if(n<3&&host){openApp(n);return}
+ if(n<3){service=n;dialog(catalog[n],'Opens the official website in this window. Use the browser’s Back control to return to Horizon.'+(channels.length>1?' Imported channels may need adding again afterwards.':''),button('visit','Open '+catalog[n])+button('back','Back'),'visit');return}
+ if(n===3){channelsPage();return}
+ if(n===4){dialog('Inputs','Use Home → Source on your Samsung remote for HDMI. You can also play a video or music file from this computer.',button('local','Open file')+button('back','Back'),'local');return}
+ sceneId=n-5;
+ dialog(catalog[n],wallpaper===sceneId?'Current home background. Open the scene for an unobstructed view.':'Preview the scene or use it as your home background.',button('full','View scene')+(wallpaper!==sceneId?button('use','Set background'):'')+button('back','Back'),'full')
+}
+function back(){
+ if(mode==='player'){if(playingLocal)home();else channelsPage('ch'+current);return}
+ if(mode==='source'||mode==='import'||mode==='confirm'){channelsPage('add');return}
+ if(mode==='info'){settings(lastSetting);return}
+ if(mode==='channels'&&fromSearch){searchPage(fromSearch);fromSearch=false;return}
+ if(mode==='viewer'){paint(wallpaper);details(sceneId+5);return}
+ if(mode==='home'){homeFocus=document.activeElement.id||homeFocus;dialog('Leave Horizon?','You can close this browser tab at any time.',''+button('cancel','Stay')+button('end','End preview'),'cancel');return}
+ if(mode==='ended'){home();return}
+ 
+ if(mode==='dialog'&&fromSearch){searchPage(fromSearch);fromSearch=false;return}
+ home()
+}
+function select(id){
+ if(mode==='home')homeFocus=id;
+ if(extra(id))return;
+ if(id.indexOf('type')===0)typed(id);
+ else if(id==='search')searchPage();
+ else if(id==='settings')settings();
+ else if(id.indexOf('app')===0)details(Number(id.slice(3)));
+ else if(id.indexOf('view')===0)details(Number(id.slice(4))+5);
+ else if(id.indexOf('result')===0){fromSearch=id;details(Number(id.slice(6)))}
+ else if(id.indexOf('key')===0)edit(id.slice(3));
+ else if(['delete','space','clear'].indexOf(id)>=0)edit(id);
+ else if(id==='format'){military=!military;clock();settings(id)}
+ else if(id==='motion'){reduced=!reduced;$('tv').classList.toggle('still',reduced);settings(id)}
+
+ else if(id==='full'){paint(sceneId);present('viewer',button('exitView','Esc · Back',null,'close'),'exitView')}
+ else if(id==='use'){wallpaper=sceneId;paint(wallpaper);home('view'+sceneId)}
+ else if(id==='end'){dialog('Preview ended','Close this browser tab or return to the home screen.',button('resume','Resume'),'resume');mode='ended'}
+ else back()
+}
+function choices(){return Array.from($(mode==='home'?'main':'overlay').querySelectorAll('button:not(:disabled)'))}
+function move(key){
+ var all=choices(),active=document.activeElement;
+ if(all.indexOf(active)<0){all[0].focus();return}
+ var a=active.getBoundingClientRect(),vertical=key==='ArrowUp'||key==='ArrowDown',sign=key==='ArrowLeft'||key==='ArrowUp'?-1:1;
+ var best=Infinity,target;
+ all.forEach(function(b){
+  if(b===active)return;
+  var r=b.getBoundingClientRect(),dx=(r.left+r.right-a.left-a.right)/2,dy=(r.top+r.bottom-a.top-a.bottom)/2;
+  var along=(vertical?dy:dx)*sign,cross=Math.abs(vertical?dx:dy);
+  if(along<1||(!vertical&&cross>Math.min(a.height,r.height)*.54))return;
+  var score=along+cross*.72;
+  if(score<best){best=score;target=b}
+ });
+ if(target)focusOn(target.id)
+}
+document.addEventListener('keydown',function(e){
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ var k=e.key,all=choices(),a=document.activeElement;
+ if(mode==='player'){var hidden=$('transport').style.opacity==='0';wake();if(hidden&&(k==='Enter'||k===' ')){e.preventDefault();return}if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();if(!playingLocal&&!e.repeat)step(k==='ArrowUp'?1:-1);return}}
+ if(a.tagName==='INPUT'&&k!=='Escape'&&e.keyCode!==10009&&k!=='Tab'){
+  if(k==='Enter'){e.preventDefault();select('applySource');return}
+  if(k!=='ArrowDown'&&k!=='ArrowUp')return
+ }
+ if(k.indexOf('Arrow')===0){e.preventDefault();move(k);return}
+ if(k==='Tab'){e.preventDefault();all[(all.indexOf(a)+(e.shiftKey?-1:1)+all.length)%all.length].focus();return}
+ if(mode==='source'&&(k==='Backspace'||(k.length===1&&(k!==' '||sourceType==='find')))){e.preventDefault();if(k==='Backspace')typed('typeDelete');else enter(k);focusOn('applySource');return}
+ if(k==='Escape'||e.keyCode===10009||(k==='Backspace'&&mode!=='search')){e.preventDefault();if(!e.repeat)back();return}
+ if(mode==='search'&&(k==='Backspace'||/^[a-z0-9 ]$/i.test(k))){e.preventDefault();edit(k==='Backspace'?'delete':k.toUpperCase());return}
+ if(k==='Enter'||k===' '){e.preventDefault();if(!e.repeat&&all.indexOf(a)>=0)select(a.id)}
+});
+document.addEventListener('mousedown',function(e){if(!e.target.closest('button,input'))e.preventDefault()});
+document.addEventListener('click',function(e){
+ if(e.target.tagName==='INPUT')return;
+ var b=e.target.closest('button');if(b&&choices().indexOf(b)>=0){b.focus();select(b.id)}
+ else if(mode==='player'){wake()}
+ else if(mode==='viewer'||e.target.classList.contains('cover'))back()
+});
+var demo={title:'Horizon test channel',group:'Local preview',demo:true},channels=[demo],page=0,favs=false,term='',current=0,playingLocal=false,request=null,sourceType='',sourceSerial=0;
+var liveClock,fadeJob,objectURL='';
+function safe(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function link(value,base){
+ try{var u=base?new URL(value,base):new URL(value);if(u.protocol==='https:'&&!u.username&&!u.password)return u.href}catch(e){}
+ return ''
+}
+function hasHLS(){return !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl')}
+function parseList(txt,base){
+ if(txt.length>3000000)throw Error('size');
+ if(/^#EXT-X-(?:TARGETDURATION|STREAM-INF|MEDIA-SEQUENCE|PART:)/im.test(txt.trim())){
+  if(!base)throw Error('manifest');
+  return [{title:'Live stream',group:'HLS',url:base}]
+ }
+ var rows=txt.split(/\r?\n/),out=[],title='',group='',seen=new Set();
+ rows.forEach(function(raw){
+  var s=raw.trim();if(!s)return;
+  if(/^#EXTINF:/i.test(s)){
+   var m=/group-title="([^"]*)"/i.exec(s);group=m?m[1].slice(0,55):'';
+   title=s.indexOf(',')<0?'':s.slice(s.indexOf(',')+1).trim().slice(0,130);return
+  }
+  if(s[0]==='#')return;
+  var url=(/^https:\/\//i.test(s)||title)?link(s,base):'';
+  if(url&&!seen.has(url)){
+   if(out.length>=10000)throw Error('size');
+   seen.add(url);out.push({title:title||'Channel '+(out.length+1),group:group,url:url})
+  }
+  title='';group=''
+ });
+ if(!out.length)throw Error('empty');
+ return out
+}
+function clearList(){channels=[demo];demo.star=false;current=page=0;term='';favs=false;sourceSerial++}
+function filtered(){
+ var out=[];channels.forEach(function(c,i){if((!favs||c.star)&&(!term||(c.title+' '+c.group).toLowerCase().indexOf(term)>=0))out.push(i)});return out
+}
+function channelsPage(focus,message){
+ var ids=filtered(),pages=Math.max(1,Math.ceil(ids.length/6));page=Math.max(0,Math.min(pages-1,page));
+ var rows=ids.slice(6*page,6*page+6).map(function(i){
+  var c=channels[i];return button('ch'+i,safe(c.title),'<i>'+(c.star?'★ ':'' )+(i||'TV')+'</i><span>'+safe(c.title)+'</span><small>'+safe(c.group)+'</small>','channel')
+ }).join('');
+ var markup='<div class="cover" role="dialog" aria-label="IPTV"><div class="iptv"><div class="split"><h1>Live TV</h1>'+button('close','Back',null,'close')+'</div><p>'+safe(message||(channels.length===1?'Try the local test channel or bring your own IPTV playlist.':(channels.length-1)+' imported channels · Select one to play.'))+'</p><div class="bar">'+button('add','Add source')+button('findChannel',term?'Clear search':'Find channel')+button('stars',favs?'View all':'Favorites')+(channels.length>1?button('remove','Clear list'):'')+'</div><div class="list">'+(rows||'<p>No channels match this view. Change your filters or select Add source.</p>')+'</div><div class="split"><div class="note">'+ids.length+' results · Page '+(page+1)+' of '+pages+'</div><div class="bar">'+(pages>1?button('previous','Previous')+button('next','Next'):'')+'</div></div></div></div>';
+ present('channels',markup,focus||('ch'+ids[6*page]));if(choices().indexOf(document.activeElement)<0)focusOn('add')
+}
+function sourceMenu(){
+ present('import','<div class="cover" role="dialog" aria-label="Add source"><div class="panel"><h1>Add IPTV source</h1><p>Use a trusted playlist or stream you’re authorized to watch. Sources stay in memory until you reload or clear the list.</p>'+button('file','M3U / M3U8 file',null,'wide')+button('playlist','HTTPS playlist link',null,'wide')+button('direct','Direct HTTPS stream',null,'wide')+button('back','Back',null,'wide')+'</div></div>','file')
+}
+var typeKeys='',shifted=false;
+function typeLabel(c){return ({'.':'dot','/':'slash',':':'colon','-':'dash','_':'underscore','?':'question mark','=':'equals','&':'and','%':'percent','~':'tilde','+':'plus','@':'at',',':'comma','#':'hash','!':'exclamation mark',';':'semicolon'})[c]||c}
+function field(type){
+ sourceType=type;shifted=false;var find=type==='find';
+ typeKeys='abcdefghijklmnopqrstuvwxyz1234567890'+(find?'-&+':'./:-_?=&%~+@,#!;');
+ present('source','<div class="cover" role="dialog" aria-modal="true" aria-label="Source entry"><div class="panel typing"><h1>'+(find?'Find a channel':type==='direct'?'Direct stream':'Playlist link')+'</h1><p>'+(find?'Enter a channel or group name.':'Enter a trusted link. https:// is added for you. '+(type==='direct'?'Playback starts when you select the channel.':'Loading contacts the provider.'))+'</p><input tabindex="-1" autocomplete="off" spellcheck="false" class="entry" id="entry" maxlength="4096" aria-label="'+(find?'Channel name':'Private link')+'" type="'+(find?'text':'password')+'"><div class="pad">'+
+ typeKeys.split('').map(function(c,i){return button('type'+i,typeLabel(c),safe(c))}).join('')+'</div><div class="bar">'+
+ (find?button('typeSpace','Space'):button('typeShift','Shift'))+button('typeDelete','Delete')+button('typeClear','Clear')+button('applySource',find?'Search':type==='direct'?'Add stream':'Load playlist')+button('back','Cancel')+'</div><div id="feedback" role="status" class="note"></div></div></div>','type0')
+}
+// Links stay masked. Only the length and the latest character are shown.
+function enter(text){
+ var box=$('entry'),v=(box.value+text).slice(0,4096);box.value=v;
+ $('feedback').textContent=sourceType==='find'?'':v.length+' characters'+(text.length===1?' · Last: '+text:'')
+}
+function typed(id){
+ var box=$('entry'),n=Number(id.slice(4));
+ if(id==='typeShift'){
+  shifted=!shifted;$(id).setAttribute('aria-pressed',String(shifted));
+  for(var i=0;i<26;i++){var c=shifted?typeKeys[i].toUpperCase():typeKeys[i];$('type'+i).textContent=c;$('type'+i).setAttribute('aria-label',shifted?'capital '+typeKeys[i]:c)}
+ }
+ else if(id==='typeDelete'){box.value=box.value.slice(0,-1);enter('')}
+ else if(id==='typeClear'){box.value='';enter('')}
+ else enter(id==='typeSpace'?' ':shifted&&n<26?typeKeys[n].toUpperCase():typeKeys[n])
+}
+document.addEventListener('paste',function(e){
+ if(mode!=='source'||document.activeElement===$('entry'))return;
+ var text=(e.clipboardData.getData('text')||'').replace(/[\r\n]/g,'').trim();if(!text)return;
+ e.preventDefault();if(/^https?:\/\//i.test(text))$('entry').value='';enter(text);focusOn('applySource')
+});
+function importRows(rows){
+ var seen=new Set(channels.map(function(c){return c.url})),fresh=rows.filter(function(c){return !seen.has(c.url)});
+ if(channels.length+fresh.length>10001)throw Error('size');
+ var first=channels.length;channels=channels.concat(fresh);favs=false;term='';page=fresh.length?Math.floor(first/6):0;
+ channelsPage(fresh.length?'ch'+first:'add',fresh.length?fresh.length+' added. Select a channel to play.':'Already in your list.')
+}
+function issue(e){
+ return e.message==='manifest'?'This file is an HLS stream manifest. Use its original direct HTTPS link.':e.message==='size'?'Use a list under 3 MB and 10,000 channels.':e.message==='empty'?'No supported channels found. Use an M3U list with HTTPS links.':'Unable to load the list. Check access or import a downloaded M3U file.'
+}
+async function applySource(){
+ if(request||mode!=='source')return;
+ var value=$('entry').value.trim();
+ if(sourceType==='find'){term=value.toLowerCase();page=0;channelsPage();return}
+ if(value&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(value))value='https://'+value;
+ var address=link(value);if(!address){$('feedback').textContent='Enter an HTTPS link without a username or password before the host.';return}
+ var stamp=++sourceSerial,controller=new AbortController(),job;
+ try{
+  if(sourceType==='direct'){importRows([{url:address,title:'Stream '+channels.length,group:'Direct'}]);return}
+  request=controller;job=setTimeout(function(){controller.abort()},15000);
+  $('feedback').textContent='Loading playlist…';
+  var response=await fetch(address,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error('request');
+  if(Number(response.headers.get('Content-Length'))>3000000)throw Error('size');
+  var reader=response.body.getReader(),decoder=new TextDecoder(),size=0,txt='';
+  while(true){
+   var chunk=await reader.read();if(chunk.done)break;
+   size+=chunk.value.length;if(size>3000000){controller.abort();throw Error('size')}
+   txt+=decoder.decode(chunk.value,{stream:true})
+  }
+  if(request===controller&&stamp===sourceSerial)importRows(parseList(txt+decoder.decode(),response.url))
+ }catch(e){if(mode==='source'&&stamp===sourceSerial)$('feedback').textContent=issue(e)}
+ finally{clearTimeout(job);if(request===controller)request=null}
+}
+$('upload').onchange=function(){
+ var file=this.files[0];this.value='';if(!file)return;
+ if(file.size>3000000){channelsPage('add',issue(Error('size')));return}
+ var reader=new FileReader(),stamp=++sourceSerial;
+ reader.onload=function(){if(mode!=='import'||stamp!==sourceSerial)return;try{importRows(parseList(reader.result))}catch(e){channelsPage('add',issue(e))}};
+ reader.onerror=function(){if(mode==='import')channelsPage('add','Could not read this file.')};reader.readAsText(file)
+};
+$('localFile').onchange=function(){
+ var file=this.files[0];this.value='';if(file)player(0,file)
+};
+function stopPlayer(){
+ clearInterval(liveClock);clearTimeout(fadeJob);
+ var v=$('media');if(v){v.onplaying=v.onpause=v.onerror=v.onwaiting=null;v.pause();v.removeAttribute('src');v.load()}
+ if(objectURL)URL.revokeObjectURL(objectURL);objectURL=''
+}
+function wake(){
+ if(mode!=='player')return;
+ $('transport').style.opacity=1;clearTimeout(fadeJob);
+ fadeJob=setTimeout(function(){if(mode==='player'&&($('testcard')||($('media')&&!$('media').paused&&!$('media').error)))$('transport').style.opacity=0},5500)
+}
+function player(i,file){
+ current=i;playingLocal=!!file;var c=file?{title:file.name}:channels[i];
+ var controls=(c.demo?'':button('pause','Play / pause')+button('silence',mute?'Unmute':'Mute')+button('quieter','Vol −')+button('louder','Vol +'))+
+ (file?'':button('star',c.star?'Unfavorite':'Favorite'))+button('stop','Back');
+ present('player','<div class="cover playback" role="dialog" aria-label="Player">'+(c.demo?'<canvas id="testcard" width="1920" height="1080"></canvas>':'<video playsinline id="media"></video>')+'<div id="transport" class="transport"><h2 class="trunc">'+safe(c.title)+'</h2><div class="note" id="status" role="status"></div><div class="bar">'+controls+'</div></div></div>',c.demo?'star':'pause');
+ if(c.demo){
+  var ctx=$('testcard').getContext('2d');
+  function draw(){
+   ctx.drawImage($('sky'),0,0);ctx.fillStyle='#06102599';ctx.fillRect(0,0,1920,1080);
+   ctx.fillStyle='white';ctx.textAlign='center';ctx.font='500 48px sans-serif';ctx.fillText('HORIZON    /    LOCAL TEST',960,392);
+   ctx.font='bold 158px sans-serif';ctx.fillText(new Date().toLocaleTimeString('en-GB'),960,586);
+   ctx.font='38px sans-serif';ctx.fillText('1920 × 1080     •     No provider connected',960,699)
+  }
+  draw();liveClock=setInterval(draw,1000);$('status').textContent='Up / Down changes channels. Esc returns to the list.'
+ }else{
+  var v=$('media');v.volume=volume/100;v.muted=mute;
+  v.onplaying=function(){$('status').textContent='Playing · '+(mute?'Muted':'Volume '+volume+'%');wake()};
+  v.onpause=function(){if(v.error)return;$('status').textContent='Paused';wake()};
+  v.onwaiting=function(){$('status').textContent='Buffering…';wake()};
+  v.onerror=function(){$('status').textContent='Cannot play this source. Check the format and access.'+(host?'':' For HLS, try Safari.');wake()};
+  if(file)objectURL=URL.createObjectURL(file);
+  $('status').textContent='Opening…';v.src=file?objectURL:c.url;playVideo(v)
+ }
+ wake()
+}
+function playVideo(v){
+ v.play().catch(function(){if(v===$('media')&&!v.error){$('status').textContent='Playback paused. Select Play or try another format.';wake()}})
+}
+function step(d){
+ var ids=filtered();if(!ids.length)return;
+ var index=ids.indexOf(current);if(index<0)index=0;else index=(index+d+ids.length)%ids.length;
+ page=Math.floor(index/6);player(ids[index])
+}
+function tvAction(id){
+ var v=$('media');
+ if(/^ch\d+$/.test(id)){player(Number(id.slice(2)));return true}
+ switch(id){
+ case 'add':sourceMenu();break;
+ case 'file':$('upload').click();break;
+ case 'playlist':case 'direct':field(id);break;
+ case 'applySource':applySource();break;
+ case 'findChannel':if(term){term='';page=0;channelsPage('findChannel')}else field('find');break;
+ case 'stars':favs=!favs;page=0;channelsPage('stars');break;
+ case 'previous':case 'next':page+=id==='next'?1:-1;channelsPage(id);break;
+ case 'remove':dialog('Clear channels?','Remove imported channels and favorites from this session?',button('cancel','Cancel')+button('reset','Clear list'),'cancel');mode='confirm';break;
+ case 'reset':clearList();channelsPage();break;
+ case 'star':channels[current].star=!channels[current].star;$('star').textContent=channels[current].star?'Unfavorite':'Favorite';$('star').setAttribute('aria-label',$('star').textContent);wake();break;
+ case 'pause':if(v.paused)playVideo(v);else v.pause();break;
+ case 'silence':case 'quieter':case 'louder':
+  if(id==='silence')mute=!mute;else{volume=Math.max(0,Math.min(100,volume+(id==='louder'?10:-10)));mute=false}
+  v.muted=mute;v.volume=volume/100;$('silence').textContent=mute?'Unmute':'Mute';$('silence').setAttribute('aria-label',$('silence').textContent);
+  $('status').textContent=mute?'Muted':'Volume '+volume+'%';wake();break;
+ default:return false
+ }
+ return true
+}
+document.addEventListener('mousemove',function(){if(mode==='player')wake()});
+
+restore();clock();setInterval(clock,10000);paint(wallpaper);home();
+if(host)host.ready()
+</script>
+</body>
+</html>
